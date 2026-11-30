@@ -1,5 +1,6 @@
 """BeatForge. No arguments = open the editor.
-CLI: python main.py media(image/video) audio out.mp4 [preset.json] [start end]"""
+  python main.py render project.bfp out.mp4
+  python main.py media(image/video) audio out.mp4 [preset.json] [start end]   (quick one-clip render)"""
 import sys
 from beatforge.paths import setup_path
 
@@ -9,6 +10,9 @@ if __name__ == "__main__":
     if len(sys.argv) < 2:
         from beatforge.gui import main
         main()
+    elif sys.argv[1] == "render":
+        from beatforge import timeline
+        timeline.render_project(timeline.load_project(sys.argv[2]), sys.argv[3])
     else:
         from beatforge.reactor import Reactor
         from beatforge.render import render

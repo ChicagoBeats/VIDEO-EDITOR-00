@@ -6,11 +6,12 @@ SR = 44100
 BANDS = {"bass": (60, 250), "mids": (250, 2000), "highs": (2000, 12000), "full": (20, 16000)}
 
 
-def load_audio(path, sr=SR):
-    """Decode any audio/video file to mono float32 using ffmpeg."""
-    cmd = ["ffmpeg", "-v", "error", "-i", path, "-f", "f32le", "-ac", "1", "-ar", str(sr), "-"]
+def load_audio(path, sr=SR, channels=1):
+    """Decode any audio/video file to float32 using ffmpeg. channels=2 returns shape (n, 2)."""
+    cmd = ["ffmpeg", "-v", "error", "-i", path, "-vn", "-f", "f32le", "-ac", str(channels), "-ar", str(sr), "-"]
     raw = subprocess.run(cmd, stdout=subprocess.PIPE, check=True).stdout
-    return np.frombuffer(raw, dtype=np.float32)
+    a = np.frombuffer(raw, dtype=np.float32)
+    return a.reshape(-1, 2) if channels == 2 else a
 
 
 def band_energy(samples, fps, band="bass", sr=SR, win=2048):
@@ -54,9 +55,13 @@ def auto_normalize(x, window_s=4.0, fps=30, floor=0.02):
     return np.clip((x - lo) / span, 0.0, 1.0)
 
 
-def reaction_curve(path, fps, band="bass", attack_ms=30.0, release_ms=180.0, sensitivity=1.0):
-    samples = load_audio(path)
-    e = band_energy(samples, fps, band)
+def reaction_from_samples(samples, fps, band="bass", attack_ms=30.0, release_ms=180.0,
+                          sensitivity=1.0, energy=None):
+    e = energy if energy is not None else band_energy(samples, fps, band)
     e = envelope(e, fps, attack_ms, release_ms)
     e = auto_normalize(e, fps=fps)
     return np.clip(e * sensitivity, 0.0, 1.0)
+
+
+def reaction_curve(path, fps, band="bass", attack_ms=30.0, release_ms=180.0, sensitivity=1.0):
+    return reaction_from_samples(load_audio(path), fps, band, attack_ms, release_ms, sensitivity)
