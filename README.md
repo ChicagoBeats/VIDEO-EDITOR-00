@@ -15,10 +15,11 @@ A **Reactor** (JSON preset in `/presets`) saves the whole setup so you can reuse
 5. [ ] Effects and transitions library (`/effects`)
 6. [ ] Ducking
 
-## Run the prototype
-Install Python 3.8+, FFmpeg (on PATH), then `pip install -r requirements.txt`.
+## Run it
+**Download:** GitHub > Actions > latest run > Artifacts > `BeatForge-Windows`. Unzip, double-click `BeatForge.exe`.
 
-    python main.py cover.png song.mp3 out.mp4 presets/bass_pump.json
-    python main.py cover.png song.mp3 out.mp4 presets/hard_quake.json 10 25   # react only 10s-25s
+**From source:** Python 3.8+, FFmpeg on PATH, `pip install -r requirements.txt`, then `python main.py` (opens the editor).
 
-Targets Windows 7/8: dependencies are kept minimal and Python 3.8-compatible.
+CLI: `python main.py cover.png song.mp3 out.mp4 presets/bass_pump.json 10 25`
+
+Targets Windows 7/8: Python 3.8 + Tkinter, minimal dependencies. If the bundled ffmpeg.exe will not start on Windows 7, replace it with an older ffmpeg build.
