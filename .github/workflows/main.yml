@@ -47,18 +47,17 @@ jobs:
       - name: Bundle app folder
         shell: pwsh
         run: |
-          New-Item -ItemType Directory BeatForge | Out-Null
-          Copy-Item dist/BeatForge.exe BeatForge/
-          Copy-Item presets, effects, captions, README.md BeatForge/ -Recurse
+          New-Item -ItemType Directory package | Out-Null
+          Copy-Item dist/BeatForge.exe package/
+          Copy-Item presets, effects, captions, README.md package/ -Recurse
           $bin = Get-ChildItem C:\ProgramData\chocolatey\lib\ffmpeg -Recurse -Filter ffmpeg.exe | Select-Object -First 1
-          Copy-Item $bin.FullName BeatForge/
-          Copy-Item (Join-Path $bin.DirectoryName ffprobe.exe) BeatForge/
+          Copy-Item $bin.FullName package/
+          Copy-Item (Join-Path $bin.DirectoryName ffprobe.exe) package/
       - name: Build installer
+        shell: pwsh
         run: |
+          $t = (Get-Content installer.iss -Raw).Replace('Source: "BeatForge\*"', 'Source: "package\*"')
+          Set-Content installer.iss $t
           choco install innosetup -y --no-progress
           & "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
-      - name: Upload installer
-        uses: actions/upload-artifact@v4
-        with:
-          name: BeatForge-Installer
-          path: output/BeatForge-Setup.exe
+      - nam
